@@ -1,94 +1,49 @@
 import java.util.*;
 
-class Reservation {
-    String guestName;
-    String roomType;
+class AddOnService {
+    String name;
+    double price;
 
-    Reservation(String guestName, String roomType) {
-        this.guestName = guestName;
-        this.roomType = roomType;
+    AddOnService(String name, double price) {
+        this.name = name;
+        this.price = price;
     }
 }
 
-class BookingRequestQueue {
-    Queue<Reservation> queue = new LinkedList<>();
+class AddOnServiceManager {
 
-    void addRequest(Reservation r) {
-        queue.add(r);
+    private HashMap<String, List<AddOnService>> serviceMap = new HashMap<>();
+
+    void addService(String reservationId, AddOnService service) {
+        serviceMap
+                .computeIfAbsent(reservationId, k -> new ArrayList<>())
+                .add(service);
     }
 
-    Reservation getNextRequest() {
-        return queue.poll();
-    }
+    void displayServices(String reservationId) {
+        List<AddOnService> services = serviceMap.get(reservationId);
 
-    boolean isEmpty() {
-        return queue.isEmpty();
-    }
-}
+        if (services == null || services.isEmpty()) {
+            System.out.println("No add-on services for Reservation ID: " + reservationId);
+            return;
+        }
 
-class RoomInventory {
-    private HashMap<String, Integer> inventory = new HashMap<>();
-
-    RoomInventory() {
-        inventory.put("Single Room", 2);
-        inventory.put("Double Room", 1);
-        inventory.put("Suite Room", 1);
-    }
-
-    int getAvailability(String type) {
-        return inventory.getOrDefault(type, 0);
-    }
-
-    void reduceAvailability(String type) {
-        inventory.put(type, getAvailability(type) - 1);
-    }
-}
-
-class BookingService {
-
-    private RoomInventory inventory;
-    private Set<String> allocatedRoomIds = new HashSet<>();
-    private HashMap<String, Set<String>> roomAllocations = new HashMap<>();
-
-    BookingService(RoomInventory inventory) {
-        this.inventory = inventory;
-    }
-
-    void processRequests(BookingRequestQueue queue) {
-
-        while (!queue.isEmpty()) {
-
-            Reservation r = queue.getNextRequest();
-            String type = r.roomType;
-
-            if (inventory.getAvailability(type) > 0) {
-
-                String roomId = generateRoomId(type);
-
-                allocatedRoomIds.add(roomId);
-
-                roomAllocations
-                        .computeIfAbsent(type, k -> new HashSet<>())
-                        .add(roomId);
-
-                inventory.reduceAvailability(type);
-
-                System.out.println("Booking Confirmed: " + r.guestName +
-                        " | " + type + " | Room ID: " + roomId);
-
-            } else {
-                System.out.println("Booking Failed (No Availability): " + r.guestName +
-                        " | " + type);
-            }
+        System.out.println("Services for Reservation ID: " + reservationId);
+        for (AddOnService s : services) {
+            System.out.println(s.name + " - " + s.price);
         }
     }
 
-    private String generateRoomId(String type) {
-        String id;
-        do {
-            id = type.substring(0, 2).toUpperCase() + new Random().nextInt(1000);
-        } while (allocatedRoomIds.contains(id));
-        return id;
+    double calculateTotalCost(String reservationId) {
+        List<AddOnService> services = serviceMap.get(reservationId);
+
+        double total = 0;
+        if (services != null) {
+            for (AddOnService s : services) {
+                total += s.price;
+            }
+        }
+        return total;
     }
 }
 
@@ -96,19 +51,22 @@ public class BookMyStayApp {
 
     public static void main(String[] args) {
 
-        RoomInventory inventory = new RoomInventory();
-        BookingRequestQueue queue = new BookingRequestQueue();
+        AddOnServiceManager manager = new AddOnServiceManager();
 
-        queue.addRequest(new Reservation("Loki", "Single Room"));
-        queue.addRequest(new Reservation("Arjun", "Double Room"));
-        queue.addRequest(new Reservation("Meena", "Suite Room"));
-        queue.addRequest(new Reservation("Rahul", "Single Room"));
-        queue.addRequest(new Reservation("Anu", "Single Room"));
+        String reservation1 = "RES101";
+        String reservation2 = "RES102";
 
-        BookingService service = new BookingService(inventory);
+        manager.addService(reservation1, new AddOnService("Breakfast", 500));
+        manager.addService(reservation1, new AddOnService("Airport Pickup", 800));
 
-        System.out.println("Hotel Booking System v6.0\n");
+        manager.addService(reservation2, new AddOnService("Extra Bed", 700));
 
-        service.processRequests(queue);
+        System.out.println("Hotel Booking System v7.0\n");
+
+        manager.displayServices(reservation1);
+        System.out.println("Total Add-On Cost: " + manager.calculateTotalCost(reservation1) + "\n");
+
+        manager.displayServices(reservation2);
+        System.out.println("Total Add-On Cost: " + manager.calculateTotalCost(reservation2));
     }
 }
