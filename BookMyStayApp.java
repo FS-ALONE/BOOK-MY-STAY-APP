@@ -1,5 +1,41 @@
 import java.util.HashMap;
 
+abstract class Room {
+    String type;
+    int beds;
+    double price;
+
+    Room(String type, int beds, double price) {
+        this.type = type;
+        this.beds = beds;
+        this.price = price;
+    }
+
+    void displayDetails() {
+        System.out.println("Room Type: " + type);
+        System.out.println("Beds: " + beds);
+        System.out.println("Price: " + price);
+    }
+}
+
+class SingleRoom extends Room {
+    SingleRoom() {
+        super("Single Room", 1, 2000);
+    }
+}
+
+class DoubleRoom extends Room {
+    DoubleRoom() {
+        super("Double Room", 2, 3500);
+    }
+}
+
+class SuiteRoom extends Room {
+    SuiteRoom() {
+        super("Suite Room", 3, 6000);
+    }
+}
+
 class RoomInventory {
 
     private HashMap<String, Integer> inventory;
@@ -7,22 +43,33 @@ class RoomInventory {
     RoomInventory() {
         inventory = new HashMap<>();
         inventory.put("Single Room", 5);
-        inventory.put("Double Room", 3);
+        inventory.put("Double Room", 0);
         inventory.put("Suite Room", 2);
     }
 
     int getAvailability(String roomType) {
         return inventory.getOrDefault(roomType, 0);
     }
+}
 
-    void updateAvailability(String roomType, int count) {
-        inventory.put(roomType, count);
+class SearchService {
+
+    private RoomInventory inventory;
+
+    SearchService(RoomInventory inventory) {
+        this.inventory = inventory;
     }
 
-    void displayInventory() {
-        System.out.println("Current Room Inventory:");
-        for (String roomType : inventory.keySet()) {
-            System.out.println(roomType + " -> " + inventory.get(roomType));
+    void search(Room[] rooms) {
+        System.out.println("Available Rooms:\n");
+
+        for (Room room : rooms) {
+            int available = inventory.getAvailability(room.type);
+
+            if (available > 0) {
+                room.displayDetails();
+                System.out.println("Available: " + available + "\n");
+            }
         }
     }
 }
@@ -33,15 +80,16 @@ public class BookMyStayApp {
 
         RoomInventory inventory = new RoomInventory();
 
-        System.out.println("Hotel Booking System v3.1\n");
+        Room[] rooms = {
+            new SingleRoom(),
+            new DoubleRoom(),
+            new SuiteRoom()
+        };
 
-        inventory.displayInventory();
+        SearchService searchService = new SearchService(inventory);
 
-        System.out.println("\nUpdating availability...\n");
+        System.out.println("Hotel Booking System v4.0\n");
 
-        inventory.updateAvailability("Single Room", 4);
-        inventory.updateAvailability("Suite Room", 1);
-
-        inventory.displayInventory();
+        searchService.search(rooms);
     }
 }
